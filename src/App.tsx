@@ -1,34 +1,51 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+
 import './App.css'
+import { useEffect, useState } from "react";
+import {APIProvider, Map, type MapCameraChangedEvent} from '@vis.gl/react-google-maps';
+
+
+type Store = {
+  id: string;
+  name: string;
+  address: string;
+  openingHours: string;
+};
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [stores, setStores] = useState<Store[]>([]);
 
+
+  useEffect(() => {
+    const fetchStores = async () => {
+      try {
+        const response = await fetch("http://localhost:3001/stores");
+        const data: Store[] = await response.json();
+        setStores(data);
+      } catch (error) {
+        console.error("Failed to fetch stores", error);
+      } 
+    };
+
+    fetchStores();
+  }, []);
+  
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+
+
+    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} onLoad={() => console.log('Maps API has loaded.')}>
+      <ul>
+        {stores.map((store) => (
+          <li key={store.id}>{store.name}</li>
+        ))}
+      </ul>
+      <Map
+        defaultZoom={13}
+        defaultCenter={ { lat: -33.860664, lng: 151.208138 } }
+        onCameraChanged={ (ev: MapCameraChangedEvent) =>
+          console.log('camera changed:', ev.detail.center, 'zoom:', ev.detail.zoom)
+        }>
+      </Map>
+    </APIProvider>
   )
 }
 
