@@ -10,9 +10,7 @@ export const calculateDistancesToCBD = async (stores: Store[]): Promise<Store[]>
         return { ...store, distanceToCBD: distance };
       })
     );
-
     return storesWithDistances;
-
 }
 
 // Calculate walking distance using Google Maps API

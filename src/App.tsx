@@ -1,6 +1,6 @@
 import './App.css';
 import { useState, useRef } from 'react';
-import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { APIProvider, Map, } from '@vis.gl/react-google-maps';
 import type { Store } from './types';
 import { StoreMarkers } from './components/StoreMarkers';
 import { StoreList } from './components/StoreList';
@@ -11,20 +11,23 @@ import { DEFAULT_ZOOM, DEFAULT_CENTER} from './config/constants';
 function App() {
   const [stores, setStores] = useState<Store[]>([]);
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
-  const mapRef = useRef<google.maps.Map | null>(null);
+  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
+  const markerRefs = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
 
   // Store distances to CBD can only be calculated after map is loaded
   const handleMapsLoaded = async () => {
     let data = await fetchStores();
     data = await calculateDistancesToCBD(data)
     setStores(data);
+
   };
 
   const handleListClick = (store: Store | null) => {
     setSelectedStore(store);
-    if (mapRef.current && store) {
-      mapRef.current.panTo({ lat: store.lat, lng: store.lng });
-      mapRef.current.setZoom(DEFAULT_ZOOM);
+
+    if (mapInstance && store) {
+      mapInstance.panTo({ lat: store.lat, lng: store.lng });
+      mapInstance.setZoom(DEFAULT_ZOOM);
     }
   };
 
@@ -42,7 +45,9 @@ function App() {
           stores={stores}
           selectedStore={selectedStore}
           onStoreClick={handleListClick}
-          mapRef={mapRef}
+          mapInstance={mapInstance}
+          setMapInstance={setMapInstance}
+          markerRefs={markerRefs}
         />
       </Map>
     </APIProvider>
