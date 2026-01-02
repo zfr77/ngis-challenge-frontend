@@ -11,29 +11,44 @@ type Store = {
   lat: number;
   lng: number;
   openingHours: string;
+  distanceToCBD?: string;
 };
 
 const defaultZoom = 13
+
+const defaultCenter = { lat: 53.33991446530839, lng: -6.261542094032387 }
+const cbdLatLng = { lat: 53.3498121361201, lng: -6.260266429837762 };
+
+const getWalkingDistanceToCBD = (lat: number, lng: number): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    if (!window.google) return resolve("N/A");
+
+    const directionsService = new google.maps.DirectionsService();
+    directionsService.route(
+      {
+        origin: new google.maps.LatLng(lat, lng),
+        destination: new google.maps.LatLng(cbdLatLng.lat, cbdLatLng.lng),
+        travelMode: google.maps.TravelMode.WALKING,
+      },
+      (result, status) => {
+        if (status === "OK") {
+          const distanceText = result?.routes?.[0]?.legs?.[0]?.distance?.text;
+          if (distanceText) {
+            resolve(distanceText);
+            return;
+          }
+        }
+        resolve("N/A");
+      }
+    );
+  });
+};
 
 function App() {
   const [stores, setStores] = useState<Store[]>([]);
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
 
   const mapRef = useRef<google.maps.Map | null>(null);
-
-  useEffect(() => {
-    const fetchStores = async () => {
-      try {
-        const response = await fetch("http://localhost:3010/stores");
-        const data: Store[] = await response.json();
-        setStores(data);
-      } catch (error) {
-        console.error("Failed to fetch stores", error);
-      } 
-    };
-
-    fetchStores();
-  }, []);
 
   const handleListClick = (store: Store) => {
     setSelectedStore(store);
@@ -43,8 +58,30 @@ function App() {
     }
   };
 
+  const handleMapsLoaded = async () => {
+  try {
+    const response = await fetch("http://localhost:3010/stores");
+    const data: Store[] = await response.json();
+
+    const storesWithDistances = await Promise.all(
+      data.map(async (store) => {
+        const distance = await getWalkingDistanceToCBD(store.lat, store.lng);
+        return { ...store, distanceToCBD: distance };
+      })
+    );
+
+    setStores(storesWithDistances);
+  } catch (error) {
+    console.error("Failed to fetch stores", error);
+  }
+};
+
   return (
-    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} onLoad={() => console.log('Maps API has loaded.')}>
+    <APIProvider 
+      apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} 
+      libraries={['geometry', 'places']}
+      onLoad={handleMapsLoaded}
+      >
       <ul>
         {stores.map((store) => (
             <li
@@ -62,12 +99,10 @@ function App() {
       </ul>
       <Map
         defaultZoom={defaultZoom} 
-        defaultCenter={ { lat: 53.33991446530839, lng: -6.261542094032387 } }
+        defaultCenter={defaultCenter}
         mapId='DEMO_MAP_ID'
         clickableIcons={false}
-        onCameraChanged={ (ev: MapCameraChangedEvent) =>
-          console.log('camera changed:', ev.detail.center, 'zoom:', ev.detail.zoom)
-        }>
+      >
         <StoreMarkers
           stores={stores}
           selectedStore={selectedStore}
@@ -118,7 +153,11 @@ const StoreMarkers = ({
           clickable={true}
           onClick={() => handleClick(store)}
         >
-          <Pin background={'#20ff20'} glyphColor={'#000'} borderColor={'#000'} />
+          <Pin 
+            background={selectedStore?.id === store.id ? "#20ff20" : "#707020"}
+            glyphColor={'#000'} 
+            borderColor={'#000'} 
+          />
         </AdvancedMarker>
       ))}
 
@@ -131,6 +170,7 @@ const StoreMarkers = ({
             <strong>{selectedStore.name}</strong>
             <div>{selectedStore.address}</div>
             <div>Opening hours: {selectedStore.openingHours}</div>
+            <div>Walking distance to CBD: {selectedStore.distanceToCBD || "Calculating..."}</div>
           </div>
         </InfoWindow>
       )}
