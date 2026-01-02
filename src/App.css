@@ -41,19 +41,20 @@
   color: #888;
 }
 
-
 ul {
-  list-style: none;      /* remove bullets */
-  padding: 0;            /* remove default padding */
-  margin: 0 0 12px 0;    /* optional spacing below the list */
+  list-style: none; /* remove bullets */
+  padding: 0; /* remove default padding */
+  margin: 0 0 12px 0; /* optional spacing below the list */
 }
 
 ul li {
-  padding: 8px 10px;     /* make clickable area bigger */
-  margin-bottom: 4px;    /* space between items */
-  cursor: pointer;       /* pointer cursor on hover */
-  border-radius: 6px;    /* slightly rounded corners */
-  transition: background-color 0.15s ease, transform 0.05s ease; /* smooth hover */
+  padding: 8px 10px; /* make clickable area bigger */
+  margin-bottom: 4px; /* space between items */
+  cursor: pointer; /* pointer cursor on hover */
+  border-radius: 6px; /* slightly rounded corners */
+  transition:
+    background-color 0.15s ease,
+    transform 0.05s ease; /* smooth hover */
 }
 
 ul li:hover {
@@ -61,7 +62,7 @@ ul li:hover {
 }
 
 ul li:active {
-  transform: scale(0.98);    /* click “press” effect */
+  transform: scale(0.98); /* click “press” effect */
 }
 
 ul li.selected {

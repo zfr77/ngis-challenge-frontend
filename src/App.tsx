@@ -1,12 +1,12 @@
 import './App.css';
 import { useState, useRef } from 'react';
-import { APIProvider, Map, } from '@vis.gl/react-google-maps';
+import { APIProvider, Map } from '@vis.gl/react-google-maps';
 import type { Store } from './types';
 import { StoreMarkers } from './components/StoreMarkers';
 import { StoreList } from './components/StoreList';
 import { fetchStores } from './api/backend';
-import { calculateDistancesToCBD } from './api/googleMaps'
-import { DEFAULT_ZOOM, DEFAULT_CENTER} from './config/constants';
+import { calculateDistancesToCBD } from './api/googleMaps';
+import { DEFAULT_ZOOM, DEFAULT_CENTER } from './config/constants';
 
 function App() {
   const [stores, setStores] = useState<Store[]>([]);
@@ -17,9 +17,8 @@ function App() {
   // Store distances to CBD can only be calculated after map is loaded
   const handleMapsLoaded = async () => {
     let data = await fetchStores();
-    data = await calculateDistancesToCBD(data)
+    data = await calculateDistancesToCBD(data);
     setStores(data);
-
   };
 
   const handleListClick = (store: Store | null) => {
@@ -31,7 +30,6 @@ function App() {
     }
   };
 
-
   return (
     <APIProvider
       apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
@@ -40,7 +38,12 @@ function App() {
     >
       <StoreList stores={stores} selectedStore={selectedStore} onSelect={handleListClick} />
 
-      <Map defaultZoom={DEFAULT_ZOOM} defaultCenter={DEFAULT_CENTER} mapId="DEMO_MAP_ID" clickableIcons={false}>
+      <Map
+        defaultZoom={DEFAULT_ZOOM}
+        defaultCenter={DEFAULT_CENTER}
+        mapId="DEMO_MAP_ID"
+        clickableIcons={false}
+      >
         <StoreMarkers
           stores={stores}
           selectedStore={selectedStore}

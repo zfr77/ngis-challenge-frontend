@@ -1,23 +1,27 @@
-import { useEffect, } from 'react';
+import { useEffect } from 'react';
 import { AdvancedMarker, Pin, InfoWindow, useMap } from '@vis.gl/react-google-maps';
 import type { Store } from '../types';
 import { selectStoreApi } from '../api/backend';
-
-
-
 
 interface StoreMarkersProps {
   stores: Store[];
   selectedStore: Store | null;
   onStoreClick: (store: Store | null) => void;
   mapInstance: google.maps.Map | null;
-  setMapInstance: React.Dispatch<React.SetStateAction<google.maps.Map | null>>
-  markerRefs: React.RefObject<Record<string, google.maps.marker.AdvancedMarkerElement | null>>
+  setMapInstance: React.Dispatch<React.SetStateAction<google.maps.Map | null>>;
+  markerRefs: React.RefObject<Record<string, google.maps.marker.AdvancedMarkerElement | null>>;
 }
 
-export const StoreMarkers = ({ stores, selectedStore, onStoreClick, mapInstance, setMapInstance, markerRefs }: StoreMarkersProps) => {
-  const map = useMap()
-    useEffect(() => {
+export const StoreMarkers = ({
+  stores,
+  selectedStore,
+  onStoreClick,
+  mapInstance,
+  setMapInstance,
+  markerRefs,
+}: StoreMarkersProps) => {
+  const map = useMap();
+  useEffect(() => {
     if (map && !mapInstance) {
       setMapInstance(map);
     }
@@ -27,7 +31,9 @@ export const StoreMarkers = ({ stores, selectedStore, onStoreClick, mapInstance,
       {stores.map((store) => (
         <AdvancedMarker
           key={store.id}
-          ref={(el) => {(markerRefs.current[store.id] = el)}}
+          ref={(el) => {
+            markerRefs.current[store.id] = el;
+          }}
           position={{ lat: store.lat, lng: store.lng }}
           clickable
           onClick={() => onStoreClick(store)}
