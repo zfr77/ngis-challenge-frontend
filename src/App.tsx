@@ -1,7 +1,7 @@
 
 import './App.css'
-import { useEffect, useState, useRef } from "react";
-import {APIProvider, Map, type MapCameraChangedEvent, InfoWindow,AdvancedMarker,Pin, useMap} from '@vis.gl/react-google-maps';
+import { useState, useRef } from "react";
+import {APIProvider, Map, InfoWindow,AdvancedMarker,Pin, useMap} from '@vis.gl/react-google-maps';
 
 
 type Store = {
@@ -13,6 +13,8 @@ type Store = {
   openingHours: string;
   distanceToCBD?: string;
 };
+
+const backendUri = 'http://localhost:3010/'
 
 const defaultZoom = 13
 
@@ -60,21 +62,23 @@ function App() {
 
   const handleMapsLoaded = async () => {
   try {
-    const response = await fetch("http://localhost:3010/stores");
-    const data: Store[] = await response.json();
+      const response = await fetch(backendUri + "stores");
+      const data: Store[] = await response.json();
 
-    const storesWithDistances = await Promise.all(
-      data.map(async (store) => {
-        const distance = await getWalkingDistanceToCBD(store.lat, store.lng);
-        return { ...store, distanceToCBD: distance };
-      })
-    );
+      const storesWithDistances = await Promise.all(
+        data.map(async (store) => {
+          const distance = await getWalkingDistanceToCBD(store.lat, store.lng);
+          return { ...store, distanceToCBD: distance };
+        })
+      );
 
-    setStores(storesWithDistances);
-  } catch (error) {
-    console.error("Failed to fetch stores", error);
-  }
-};
+      setStores(storesWithDistances);
+    } catch (error) {
+      console.error("Failed to fetch stores", error);
+    }
+  };
+
+
 
   return (
     <APIProvider 
@@ -141,6 +145,22 @@ const StoreMarkers = ({
     }
   };
 
+  const selectStore = async (storeId: string) => {
+    try {
+      const response = await fetch(backendUri+'stores/'+storeId, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.log("Select store response:", result);
+    } catch (error) {
+      console.error("Failed to select store", error);
+    }
+  };
+
   return (
     <>
 
@@ -171,6 +191,12 @@ const StoreMarkers = ({
             <div>{selectedStore.address}</div>
             <div>Opening hours: {selectedStore.openingHours}</div>
             <div>Walking distance to CBD: {selectedStore.distanceToCBD || "Calculating..."}</div>
+            <button
+              style={{ marginTop: 8 }}
+              onClick={() => selectStore(selectedStore.id)}
+            >
+              Select Store
+            </button>
           </div>
         </InfoWindow>
       )}
