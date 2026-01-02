@@ -13,6 +13,8 @@ type Store = {
   openingHours: string;
 };
 
+const defaultZoom = 13
+
 function App() {
   const [stores, setStores] = useState<Store[]>([]);
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
@@ -22,7 +24,7 @@ function App() {
   useEffect(() => {
     const fetchStores = async () => {
       try {
-        const response = await fetch("http://localhost:3001/stores");
+        const response = await fetch("http://localhost:3010/stores");
         const data: Store[] = await response.json();
         setStores(data);
       } catch (error) {
@@ -37,6 +39,7 @@ function App() {
     setSelectedStore(store);
     if (mapRef.current) {
       mapRef.current.panTo({ lat: store.lat, lng: store.lng });
+      mapRef.current.setZoom(defaultZoom);
     }
   };
 
@@ -58,7 +61,7 @@ function App() {
         ))}
       </ul>
       <Map
-        defaultZoom={13} 
+        defaultZoom={defaultZoom} 
         defaultCenter={ { lat: 53.33991446530839, lng: -6.261542094032387 } }
         mapId='DEMO_MAP_ID'
         clickableIcons={false}
@@ -99,8 +102,7 @@ const StoreMarkers = ({
     onStoreClick(store);
     if (map) {
       map.panTo({ lat: store.lat, lng: store.lng });
-      // Optional: zoom in when a store is selected
-      // map.setZoom(15);
+      map.setZoom(defaultZoom);
     }
   };
 
