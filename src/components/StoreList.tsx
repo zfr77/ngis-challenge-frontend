@@ -6,6 +6,7 @@ interface StoreListProps {
   onSelect: (store: Store) => void;
 }
 
+// List of stores that's displayed abouve the map
 export const StoreList = ({ stores, selectedStore, onSelect }: StoreListProps) => (
   <ul>
     {stores.map((store) => (

@@ -12,6 +12,7 @@ interface StoreMarkersProps {
   markerRefs: React.RefObject<Record<string, google.maps.marker.AdvancedMarkerElement | null>>;
 }
 
+// Marker pins that appear on the map
 export const StoreMarkers = ({
   stores,
   selectedStore,
@@ -20,12 +21,16 @@ export const StoreMarkers = ({
   setMapInstance,
   markerRefs,
 }: StoreMarkersProps) => {
+
   const map = useMap();
+
+  // This has to be put in useEffect, so it's not done during rendering
   useEffect(() => {
     if (map && !mapInstance) {
       setMapInstance(map);
     }
   }, [map, mapInstance, setMapInstance]);
+
   return (
     <>
       {stores.map((store) => (

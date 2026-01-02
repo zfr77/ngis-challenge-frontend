@@ -1,6 +1,7 @@
 import { CBD_LAT_LNG } from '../config/constants';
 import type { Store } from '../types';
 
+// Add the walking distance to CBD to all stores in array
 export const calculateDistancesToCBD = async (stores: Store[]): Promise<Store[]> => {
   const storesWithDistances = await Promise.all(
     stores.map(async (store) => {

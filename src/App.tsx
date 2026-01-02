@@ -15,12 +15,16 @@ function App() {
   const markerRefs = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
 
   // Store distances to CBD can only be calculated after map is loaded
+  // That's why all async api calls are put here
+  // In the future it might be a good idea to separate these so that some calls
+  // are made before/while map is loaded 
   const handleMapsLoaded = async () => {
     let data = await fetchStores();
     data = await calculateDistancesToCBD(data);
     setStores(data);
   };
 
+  // move and zoom to clicked store
   const handleListClick = (store: Store | null) => {
     setSelectedStore(store);
 
