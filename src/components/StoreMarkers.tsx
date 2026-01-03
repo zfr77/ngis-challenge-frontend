@@ -3,16 +3,53 @@ import { AdvancedMarker, Pin, InfoWindow, useMap } from '@vis.gl/react-google-ma
 import type { Store } from '../types';
 import { selectStoreApi } from '../api/backend';
 
+/**
+ * Props for the StoreMarkers component.
+ */
 interface StoreMarkersProps {
+  /**
+   * List of stores to render as map markers.
+   */
   stores: Store[];
+
+  /**
+   * Currently selected store.
+   * Used to highlight the marker and display the InfoWindow.
+   */
   selectedStore: Store | null;
+
+  /**
+   * Callback fired when a marker is clicked or when selection is cleared.
+   *
+   * @param store - The selected store, or null to clear selection
+   */
   onStoreClick: (store: Store | null) => void;
+
+  /**
+   * The current Google Maps instance.
+   * Stored in App state so it can be controlled outside this component.
+   */
   mapInstance: google.maps.Map | null;
+
+  /**
+   * Setter for the Google Maps instance.
+   * Used once when the map becomes available.
+   */
   setMapInstance: React.Dispatch<React.SetStateAction<google.maps.Map | null>>;
+
+  /**
+   * References to AdvancedMarker elements keyed by store ID.
+   * Required to correctly anchor the InfoWindow without covering the marker.
+   */
   markerRefs: React.RefObject<Record<string, google.maps.marker.AdvancedMarkerElement | null>>;
 }
 
-// Marker pins that appear on the map
+/**
+ * Renders store markers on the Google Map along with an InfoWindow
+ * for the currently selected store.
+ *
+ * Marker references are stored to allow precise anchoring of the InfoWindow.
+ */
 export const StoreMarkers = ({
   stores,
   selectedStore,
@@ -21,7 +58,6 @@ export const StoreMarkers = ({
   setMapInstance,
   markerRefs,
 }: StoreMarkersProps) => {
-
   const map = useMap();
 
   // This has to be put in useEffect, so it's not done during rendering

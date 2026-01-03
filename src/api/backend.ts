@@ -1,7 +1,17 @@
 import { BACKEND_URI } from '../config/constants';
 import type { Store } from '../types';
 
-// Fetch all stores from backend and calculate walking distances
+/**
+ * Fetches the list of stores from the backend API.
+ *
+ * This function calls the `/stores` endpoint and returns
+ * an array of {@link Store} objects.
+ *
+ * If the request fails (e.g. backend not running or network error),
+ * an empty array is returned and an error is logged.
+ *
+ * @returns Promise resolving to an array of stores
+ */
 export const fetchStores = async (): Promise<Store[]> => {
   try {
     const response = await fetch(BACKEND_URI + 'stores');
@@ -15,7 +25,17 @@ export const fetchStores = async (): Promise<Store[]> => {
   }
 };
 
-// Send PUT request to select a store
+/**
+ * Marks a store as selected on the backend.
+ *
+ * Sends a PUT request to `/stores/:id` to notify the backend
+ * that the user has selected a specific store.
+ *
+ * The backend response is logged and displayed to the user.
+ *
+ * @param storeId - The unique ID of the store to select
+ * @returns Promise<void>
+ */
 export const selectStoreApi = async (storeId: string) => {
   try {
     const response = await fetch(BACKEND_URI + 'stores/' + storeId, {

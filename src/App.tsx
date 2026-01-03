@@ -8,23 +8,59 @@ import { fetchStores } from './api/backend';
 import { calculateDistancesToCBD } from './api/googleMaps';
 import { DEFAULT_ZOOM, DEFAULT_CENTER } from './config/constants';
 
+/**
+ * Root application component.
+ *
+ */
 function App() {
+  /**
+   * List of stores fetched from the backend.
+   */
   const [stores, setStores] = useState<Store[]>([]);
+
+  /**
+   * Currently selected store.
+   * Used to control map focus and InfoWindow visibility.
+   */
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
+
+  /**
+   * Google Maps instance.
+   * Stored in state so it can be accessed by event handlers outside the map.
+   */
   const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
+
+  /**
+   * References to marker instances keyed by store ID.
+   * Required for anchoring InfoWindows to the correct marker.
+   */
   const markerRefs = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
 
-  // Store distances to CBD can only be calculated after map is loaded
-  // That's why all async api calls are put here
-  // In the future it might be a good idea to separate these so that some calls
-  // are made before/while map is loaded 
+  /**
+   * Called once the Google Maps API has finished loading.
+   *
+   * Use APIs to get list of stores from backend
+   * and distances to CBD
+   *
+   * This is all done once the map is loaded so that distances can belculated
+   *
+   * However, in the future, this could be split so store data from backend
+   * loads earlier and distances are calculated lazily.
+   */
   const handleMapsLoaded = async () => {
     let data = await fetchStores();
     data = await calculateDistancesToCBD(data);
     setStores(data);
   };
 
-  // move and zoom to clicked store
+  /**
+   * Handles selection of a store from either the list or the map.
+   *
+   * - Updates the selected store
+   * - Pans and zooms the map to the store location
+   *
+   * @param store - The selected store, or null to clear selection
+   */
   const handleListClick = (store: Store | null) => {
     setSelectedStore(store);
 
