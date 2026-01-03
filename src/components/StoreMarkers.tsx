@@ -6,7 +6,7 @@ import { selectStoreApi } from '../api/backend';
 /**
  * Props for the StoreMarkers component.
  */
-interface StoreMarkersProps {
+export interface StoreMarkersProps {
   /**
    * List of stores to render as map markers.
    */

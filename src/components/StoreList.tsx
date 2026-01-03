@@ -3,7 +3,7 @@ import type { Store } from '../types';
 /**
  * Props for the StoreList component.
  */
-interface StoreListProps {
+export interface StoreListProps {
   /**
    * List of stores to display.
    */

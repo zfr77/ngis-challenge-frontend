@@ -1,0 +1,10 @@
+{
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "out": "docs",
+  "includeVersion": true,
+  "excludeExternals": true,
+  "hideGenerator": false,
+  "tsconfig": "tsconfig.json",
+  "readme": "none"
+}
