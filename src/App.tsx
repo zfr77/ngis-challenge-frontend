@@ -76,6 +76,7 @@ function App() {
       libraries={['geometry', 'places']}
       onLoad={handleMapsLoaded}
     >
+      <h2>STORES:</h2>
       <StoreList stores={stores} selectedStore={selectedStore} onSelect={handleListClick} />
 
       <Map
